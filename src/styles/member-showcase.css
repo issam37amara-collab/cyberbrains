@@ -1,0 +1,304 @@
+/* ------------------------------------------------------------------
+   Members showcase: portfolio cards + moving carousel.
+   The card is adapted from the supplied card2.html (Uiverse "00Kubi"): same layers (corner brackets,
+   scan line, cyber lines, particles, glare, glow, portrait fading into the title) rebuilt on the
+   Cyber Brains palette. The reference's 25 hover "tracker" cells are replaced by one pointer handler.
+   All sizes scale from --cw (card width in px) so one stylesheet serves desktop, tablet and mobile.
+------------------------------------------------------------------- */
+
+/* ---------- carousel ---------- */
+.mshow {
+  --cw: 232;   /* card width, px (unitless on purpose: used in calc()) */
+  --gap: 18;   /* space between cards, px */
+  --edge: clamp(1.75rem, 9%, 9rem); /* width of the fade masks */
+  position: relative;
+}
+@media (min-width: 640px)  { .mshow { --cw: 256; --gap: 22; } }
+@media (min-width: 1024px) { .mshow { --cw: 280; --gap: 26; } }
+@media (min-width: 1536px) { .mshow { --cw: 300; --gap: 28; } }
+
+.mshow-viewport {
+  /* clip (not hidden): a clipped box can never be scrolled, so keyboard focus cannot shove the track sideways */
+  overflow: hidden;
+  overflow: clip;
+  /* room for the tilt, glow and shadows, which would otherwise be cut by the clip */
+  padding-block: 2.25rem;
+  /* the gradient masks: cards fade in and out at both edges whatever sits behind them */
+  -webkit-mask-image: linear-gradient(to right, transparent 0, #000 var(--edge), #000 calc(100% - var(--edge)), transparent 100%);
+  mask-image: linear-gradient(to right, transparent 0, #000 var(--edge), #000 calc(100% - var(--edge)), transparent 100%);
+}
+
+.mshow-track {
+  display: flex;
+  width: max-content;
+  /* the --g (one group's width, px) and --dur values are measured and set by MembersShowcase */
+  animation: members-ltr var(--dur, 60s) linear infinite;
+  will-change: transform;
+}
+/* LEFT TO RIGHT: the translate value INCREASES (-2G -> -G), so the content moves toward the right.
+   Three identical groups: at the end of the cycle the viewport window is exactly one group-width
+   away from where it started, and everything it shows is identical, so the loop has no visible seam. */
+@keyframes members-ltr {
+  from { transform: translate3d(calc(var(--g, 0px) * -2), 0, 0); }
+  to   { transform: translate3d(calc(var(--g, 0px) * -1), 0, 0); }
+}
+.mshow-track[data-playing="false"] { animation-play-state: paused; }
+
+.mshow-group { display: flex; flex: none; margin: 0; padding: 0; list-style: none; }
+.mshow-item { flex: none; padding-right: calc(var(--gap) * 1px); }
+
+/* Pause the card ornaments too when the section is off-screen */
+.mshow[data-inview="false"] :is(.mscan, .mlines span, .mparticles span) { animation-play-state: paused; }
+
+/* Reduced motion / fallback: a plain, natively scrollable row (touch, trackpad, keyboard and the arrow buttons all work). */
+.mshow[data-mode="scroll"] .mshow-viewport {
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x proximity;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.28) transparent;
+  overscroll-behavior-x: contain;
+}
+.mshow[data-mode="scroll"] .mshow-track { animation: none; transform: none; will-change: auto; padding-inline: var(--edge); }
+.mshow[data-mode="scroll"] .mshow-item { scroll-snap-align: center; }
+
+/* ---------- card ---------- */
+.mcard-scene {
+  --u: calc(var(--cw, 280) / 240);   /* scale vs. the 240x320 reference */
+  position: relative;
+  display: block;
+  width: calc(var(--cw, 280) * 1px);
+  height: calc(var(--cw, 280) * 1px * 4 / 3);
+  /* the perspective lives on the NON-rotating link, so its hit area never moves and the tilt can't make the pointer "fall off" the edge */
+  perspective: calc(800px * var(--u));
+  border-radius: calc(20px * var(--u));
+  color: inherit;
+  text-decoration: none;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  -webkit-user-select: none;
+  user-select: none;
+  -webkit-touch-callout: none;
+}
+
+.mcard {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+  border-radius: calc(20px * var(--u));
+  border: 2px solid rgb(255 255 255 / 0.1);
+  background: linear-gradient(45deg, #080a16, #141836);
+  box-shadow:
+    0 0 20px rgb(0 0 0 / 0.35),
+    inset 0 0 20px rgb(0 0 0 / 0.25),
+    0 22px 46px -26px rgb(66 129 236 / 0.4);
+  /* --rx / --ry are written by MemberPortfolioCard (pointer tilt), --press by :active */
+  transform: rotateX(var(--rx, 0deg)) rotateY(var(--ry, 0deg)) scale(var(--press, 1));
+  transition: transform 650ms var(--ease-entrance), border-color 300ms, box-shadow 300ms, filter 300ms;
+}
+/* while the pointer is moving over the card the tilt follows quickly; on leave it eases home slowly */
+.mcard-scene[data-tilting="true"] .mcard { transition: transform 130ms ease-out, border-color 300ms, box-shadow 300ms, filter 300ms; }
+.mcard-scene:active .mcard { --press: 0.975; transition-duration: 120ms; }
+
+/* soft glows (reference: #card::before and the three .glow elements). Gradients, no blur filters. */
+.mcard::before {
+  content: "";
+  position: absolute;
+  left: 50%; top: 50%;
+  width: 150%; height: 150%;
+  transform: translate(-50%, -50%);
+  background: radial-gradient(circle at center, rgb(79 221 238 / 0.12) 0%, rgb(66 129 236 / 0.07) 50%, transparent 100%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+.mcard::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 3;
+  background:
+    radial-gradient(circle at 0% 0%, rgb(79 221 238 / 0.3), transparent 38%),
+    radial-gradient(circle at 100% 50%, rgb(66 129 236 / 0.28), transparent 36%),
+    radial-gradient(circle at 30% 100%, rgb(244 15 157 / 0.22), transparent 38%);
+  opacity: 0;
+  transition: opacity 300ms ease;
+  pointer-events: none;
+}
+
+.mphoto {
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;          /* fills the card; cutouts keep their head at the top edge */
+  object-position: 50% 0;
+  pointer-events: none;
+  -webkit-user-drag: none;
+}
+.mfade {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  pointer-events: none;
+  background: linear-gradient(to bottom, transparent 40%, rgb(10 12 28 / 0.88) 72%, #0c0f22 100%);
+}
+
+/* ornaments */
+.mglare, .mlines, .mparticles, .mcorners, .mscan { position: absolute; z-index: 3; pointer-events: none; }
+.mglare {
+  inset: 0;
+  background:
+    radial-gradient(circle at var(--mx, 50%) var(--my, 30%), rgb(255 255 255 / 0.13), transparent 55%),
+    linear-gradient(125deg, transparent 0%, rgb(255 255 255 / 0.05) 45%, rgb(255 255 255 / 0.1) 50%, rgb(255 255 255 / 0.05) 55%, transparent 100%);
+  opacity: 0;
+  transition: opacity 300ms;
+}
+
+.mlines { inset: 0; }
+.mlines span {
+  position: absolute;
+  height: 1px;
+  width: 100%;
+  background: linear-gradient(90deg, transparent, rgb(66 129 236 / 0.4), transparent);
+  transform: scaleX(0);
+  animation: mline 3s linear infinite;
+}
+.mlines span:nth-child(1) { top: 20%; left: 0;  transform-origin: left; }
+.mlines span:nth-child(2) { top: 40%; right: 0; transform-origin: right; animation-delay: 1s; }
+.mlines span:nth-child(3) { top: 60%; left: 0;  transform-origin: left; animation-delay: 2s; }
+.mlines span:nth-child(4) { top: 80%; right: 0; transform-origin: right; animation-delay: 1.5s; }
+@keyframes mline {
+  0%   { transform: scaleX(0); opacity: 0; }
+  50%  { transform: scaleX(1); opacity: 1; }
+  100% { transform: scaleX(0); opacity: 0; }
+}
+
+/* a band (a third of the card) sweeping top to bottom, much cheaper than animating a full-card layer */
+.mscan {
+  left: 0; right: 0; top: 0;
+  height: 34%;
+  background: linear-gradient(to bottom, transparent, rgb(79 221 238 / 0.14), transparent);
+  transform: translateY(-100%);
+  animation: mscan 2.6s linear infinite;
+}
+@keyframes mscan { to { transform: translateY(300%); } }
+
+.mparticles { inset: 0; }
+.mparticles span {
+  position: absolute;
+  width: calc(3px * var(--u)); height: calc(3px * var(--u));
+  border-radius: 50%;
+  background: var(--color-cyan);
+  opacity: 0;
+}
+.mparticles span:nth-child(1) { --x: 1;    --y: -1;  top: 40%; left: 20%; }
+.mparticles span:nth-child(2) { --x: -1;   --y: -1;  top: 60%; right: 20%; }
+.mparticles span:nth-child(3) { --x: 0.5;  --y: 1;   top: 20%; left: 40%; }
+.mparticles span:nth-child(4) { --x: -0.5; --y: 1;   top: 80%; right: 40%; }
+.mparticles span:nth-child(5) { --x: 1;    --y: 0.5; top: 30%; left: 60%; }
+.mparticles span:nth-child(6) { --x: -1;   --y: 0.5; top: 70%; right: 60%; }
+@keyframes mparticle {
+  0%   { transform: translate(0, 0); opacity: 0; }
+  50%  { opacity: 1; }
+  100% { transform: translate(calc(var(--x, 0) * 30px), calc(var(--y, 0) * 30px)); opacity: 0; }
+}
+
+.mcorners { inset: 0; }
+.mcorners span {
+  position: absolute;
+  width: calc(15px * var(--u)); height: calc(15px * var(--u));
+  border: 2px solid rgb(79 221 238 / 0.32);
+  transition: border-color 300ms, box-shadow 300ms;
+}
+.mcorners span:nth-child(1) { top: calc(10px * var(--u)); left: calc(10px * var(--u)); border-right: 0; border-bottom: 0; }
+.mcorners span:nth-child(2) { top: calc(10px * var(--u)); right: calc(10px * var(--u)); border-left: 0; border-bottom: 0; }
+.mcorners span:nth-child(3) { bottom: calc(10px * var(--u)); left: calc(10px * var(--u)); border-right: 0; border-top: 0; }
+.mcorners span:nth-child(4) { bottom: calc(10px * var(--u)); right: calc(10px * var(--u)); border-left: 0; border-top: 0; }
+
+/* text */
+.mtext {
+  position: absolute;
+  z-index: 10;
+  left: calc(12px * var(--u)); right: calc(12px * var(--u));
+  bottom: calc(50px * var(--u));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: calc(5px * var(--u));
+  text-align: center;
+  transition: transform 300ms ease-in-out;
+}
+.mmeta {
+  font-size: max(11px, calc(11px * var(--u)));
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  color: rgb(255 255 255 / 0.8);
+}
+.mtitle {
+  margin: 0;
+  font-size: calc(19px * var(--u));
+  font-weight: 800;
+  line-height: 1.12;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  text-wrap: balance;
+  overflow-wrap: anywhere;
+  background: linear-gradient(45deg, var(--color-cyan), var(--color-azure));
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+  filter: drop-shadow(0 0 calc(12px * var(--u)) rgb(79 221 238 / 0.3));
+}
+.mcta {
+  position: absolute;
+  z-index: 10;
+  left: 0; right: 0;
+  bottom: calc(20px * var(--u));
+  text-align: center;
+  font-size: max(11px, calc(12px * var(--u)));
+  letter-spacing: 0.18em;
+  color: rgb(255 255 255 / 0.78);
+}
+.mcta b {
+  margin-left: 0.4em;
+  font-weight: 700;
+  /* lighter tints of the logo azure + magenta so the small text keeps 4.5:1+ contrast */
+  background: linear-gradient(90deg, #8ab4ff, #ff7ac8);
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  color: transparent;
+}
+
+/* ---------- hover (mouse) and keyboard focus share one "active" look ---------- */
+.mcard-scene:is([data-hover="true"], :focus-visible) .mcard {
+  border-color: rgb(79 221 238 / 0.5);
+  filter: brightness(1.08);
+}
+.mcard-scene:is([data-hover="true"], :focus-visible) .mcard::before,
+.mcard-scene:is([data-hover="true"], :focus-visible) .mcard::after,
+.mcard-scene:is([data-hover="true"], :focus-visible) .mglare { opacity: 1; }
+.mcard-scene:is([data-hover="true"], :focus-visible) .mcorners span {
+  border-color: rgb(79 221 238 / 0.85);
+  box-shadow: 0 0 10px rgb(79 221 238 / 0.5);
+}
+.mcard-scene:is([data-hover="true"], :focus-visible) .mtext { transform: translateY(-4px); }
+.mcard-scene:is([data-hover="true"], :focus-visible) .mparticles span { animation: mparticle 2s infinite; }
+/* the visible keyboard focus ring (on the card face, since the link itself does not rotate) */
+.mcard-scene:focus-visible .mcard {
+  box-shadow:
+    0 0 0 2px var(--color-cyan),
+    0 0 0 6px rgb(79 221 238 / 0.28),
+    0 0 36px rgb(66 129 236 / 0.55);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mshow-track { animation: none; }
+  .mscan, .mlines span, .mparticles span { animation: none !important; }
+  .mscan { display: none; }
+  .mcard, .mcard-scene[data-tilting="true"] .mcard, .mtext { transition: border-color 200ms, box-shadow 200ms; }
+  .mcard-scene:active .mcard { --press: 1; }
+}

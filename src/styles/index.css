@@ -1,0 +1,154 @@
+@import "tailwindcss";
+@import "@fontsource-variable/onest/wght.css";
+@import "./member-showcase.css";
+
+/* ------------------------------------------------------------------
+   Cyber Brains design tokens
+   Base + glass + motion come from the Flowstate reference.
+   Accent colours are sampled from the club logo.
+------------------------------------------------------------------- */
+@theme {
+  --font-sans: "Onest Variable", ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+
+  /* surfaces & text (Flowstate) */
+  --color-ink: #04050c;
+  --color-heading: #eef0f6;
+  --color-body: #b9becf;
+  --color-glass: rgb(255 255 255 / 0.08);
+  --color-glass-border: rgb(255 255 255 / 0.16);
+  --color-action: #ffffff;
+  --color-action-fg: #2f2f33;
+
+  /* logo accents. violet is 3.5:1 on ink -> glows/borders only, never text */
+  --color-magenta: #f40f9d;
+  --color-violet: #a306dd;
+  --color-azure: #4281ec;
+  --color-cyan: #4fddee;
+
+  --ease-entrance: cubic-bezier(0.2, 0, 0, 1);
+  --ease-word: cubic-bezier(0.215, 0.61, 0.355, 1);
+
+  --radius-card: 1.5rem;
+  --radius-inner: 1rem;
+}
+
+@utility glass {
+  background: var(--color-glass);
+  border: 1px solid var(--color-glass-border);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    scroll-padding-top: 5rem;
+    -webkit-text-size-adjust: 100%;
+    color-scheme: dark;
+  }
+  body {
+    margin: 0;
+    background: var(--color-ink);
+    color: var(--color-heading);
+    font-family: var(--font-sans);
+    font-weight: 400;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+  ::selection { background: rgb(244 15 157 / 0.4); color: #fff; }
+  :focus-visible { outline: 2px solid var(--color-cyan); outline-offset: 3px; border-radius: 0.5rem; }
+  button { cursor: pointer; }
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
+}
+
+/* ---------- entrance motion (CSS-driven, so text is visible without JS timing) ---------- */
+@keyframes rise {
+  from { opacity: 0; transform: translateY(var(--y, 1.25rem)); }
+  to   { opacity: 1; transform: none; }
+}
+.rise {
+  animation: rise 700ms var(--ease-entrance) both;
+  animation-delay: var(--d, 0ms);
+}
+.word {
+  display: inline-block;
+  animation: rise var(--dur, 720ms) var(--ease-word) both;
+  animation-delay: var(--d, 0ms);
+}
+
+/* ---------- scroll reveal (see ui/Reveal) ---------- */
+.reveal {
+  opacity: 0;
+  transform: translateY(var(--y, 1.5rem));
+  transition: opacity 800ms var(--ease-entrance), transform 800ms var(--ease-entrance);
+  transition-delay: var(--d, 0ms);
+}
+.reveal[data-in="true"] { opacity: 1; transform: none; }
+
+/* ---------- 3D logo: dark halo that separates the pink/blue model from the busy fluid, with a faint brand tint ---------- */
+.logo-glow {
+  background:
+    radial-gradient(closest-side at 40% 38%, rgb(244 15 157 / 0.10), transparent 70%),
+    radial-gradient(closest-side at 62% 62%, rgb(66 129 236 / 0.12), transparent 70%),
+    radial-gradient(closest-side, rgb(4 5 12 / 0.66) 0%, rgb(4 5 12 / 0.5) 55%, transparent 100%);
+}
+
+/* ---------- hero background layers ---------- */
+.scrim {
+  background: radial-gradient(115% 95% at 50% 46%, rgb(4 5 12 / 0.74) 0%, rgb(4 5 12 / 0.74) 24%, rgb(4 5 12 / 0.5) 52%, rgb(4 5 12 / 0.14) 100%);
+}
+/* Desktop hero is two columns: keep the scrim dense behind the text (left), lighter around the logo (right). */
+@media (min-width: 1024px) {
+  .scrim {
+    background: radial-gradient(95% 105% at 28% 50%, rgb(4 5 12 / 0.76) 0%, rgb(4 5 12 / 0.7) 32%, rgb(4 5 12 / 0.38) 68%, rgb(4 5 12 / 0.12) 100%);
+  }
+}
+/* Narrow screens: text spans most of the canvas, so the scrim is flatter and stronger. */
+@media (max-width: 767px) {
+  .scrim {
+    background: radial-gradient(140% 100% at 50% 52%, rgb(4 5 12 / 0.82) 0%, rgb(4 5 12 / 0.8) 50%, rgb(4 5 12 / 0.58) 100%);
+  }
+}
+.fluid-canvas {
+  position: absolute; inset: 0; width: 100%; height: 100%;
+  opacity: 0; transition: opacity 1.2s ease; pointer-events: none;
+}
+.fluid-canvas.is-ready { opacity: 1; }
+
+/* Lightweight fallback: blurred logo-colour blobs, transform-only animation. */
+.aurora { position: absolute; inset: 0; overflow: hidden; transition: opacity 1s ease, visibility 0s linear 0s; }
+.aurora[data-active="false"] { opacity: 0; visibility: hidden; transition: opacity 1s ease, visibility 0s linear 1s; }
+.aurora[data-active="false"] i { animation-play-state: paused; }
+.aurora i {
+  position: absolute; border-radius: 9999px; will-change: transform;
+  width: 70vmax; height: 70vmax;
+  animation: drift 26s ease-in-out infinite alternate;
+}
+.aurora i:nth-child(1) { left: -20vmax; top: -25vmax; background: radial-gradient(closest-side, rgb(244 15 157 / 0.42), transparent); }
+.aurora i:nth-child(2) { right: -25vmax; top: 5vmax; background: radial-gradient(closest-side, rgb(163 6 221 / 0.4), transparent); animation-duration: 32s; animation-delay: -8s; }
+.aurora i:nth-child(3) { left: 5vmax; bottom: -35vmax; background: radial-gradient(closest-side, rgb(66 129 236 / 0.42), transparent); animation-duration: 29s; animation-delay: -14s; }
+.aurora i:nth-child(4) { right: 5vmax; bottom: -30vmax; width: 50vmax; height: 50vmax; background: radial-gradient(closest-side, rgb(79 221 238 / 0.3), transparent); animation-duration: 35s; animation-delay: -3s; }
+@keyframes drift {
+  from { transform: translate3d(0, 0, 0) scale(1); }
+  to   { transform: translate3d(8vmax, 6vmax, 0) scale(1.18); }
+}
+
+/* scroll cue */
+@keyframes cue { 0% { transform: translateY(-100%); } 100% { transform: translateY(260%); } }
+.cue-dot { animation: cue 2.2s var(--ease-entrance) infinite; }
+
+/* ---------- reduced motion: everything visible, nothing moving ---------- */
+@media (prefers-reduced-motion: reduce) {
+  .rise, .word { animation: none !important; opacity: 1; transform: none; }
+  .reveal { opacity: 1; transform: none; transition: none; }
+  .aurora i { animation: none !important; }
+  .cue-dot { animation: none; transform: translateY(60%); }
+  .fluid-canvas { transition: none; }
+}
+
+/* ---------- events empty-state illustration: one slow orbit, off for reduced motion ---------- */
+@keyframes orbit { to { transform: rotate(360deg); } }
+.orbit-slow { animation: orbit 48s linear infinite; }
+@media (prefers-reduced-motion: reduce) { .orbit-slow { animation: none; } }

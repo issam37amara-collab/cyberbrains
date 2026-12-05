@@ -1,0 +1,25 @@
+node_modules/
+dist/
+.DS_Store
+*.log
+
+# secrets: never commit real values (the *.example files are the templates)
+.env
+.env.*
+!.env.example
+server/.env
+server/.env.*
+!server/.env.example
+
+# local test artifacts
+coverage/
+test-results/
+.vite/
+*.tsbuildinfo
+
+# Cloudflare / Wrangler local state (not used by this project, ignored defensively)
+.wrangler/
+.dev.vars
+
+# deliverable archives
+cyber-brains-*.zip

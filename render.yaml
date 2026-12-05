@@ -1,0 +1,25 @@
+# Render Blueprint for the Cyber Brains API (backend only). The frontend is deployed on Cloudflare Pages.
+# Docs: https://render.com/docs/blueprint-spec
+# Secrets are NOT stored here: values marked `sync: false` are entered in the Render dashboard.
+services:
+  - type: web
+    name: cyber-brains-api
+    runtime: node
+    plan: free
+    rootDir: server
+    buildCommand: npm ci
+    startCommand: npm start
+    healthCheckPath: /api/health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: NODE_VERSION          # Node 22 (Vite and the API need >= 22.12). Pin an exact 22.x if Render rejects a bare major.
+        value: "22"
+      - key: TRUST_PROXY
+        value: "1"
+      - key: TELEGRAM_BOT_TOKEN    # secret: enter in the dashboard
+        sync: false
+      - key: TELEGRAM_ADMIN_CHAT_ID  # secret: enter in the dashboard
+        sync: false
+      - key: FRONTEND_ORIGIN       # exact Cloudflare Pages origin, e.g. https://cyber-brains.pages.dev
+        sync: false
