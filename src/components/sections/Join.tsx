@@ -2,6 +2,7 @@ import { ArrowDown } from 'lucide-react'
 import { club } from '../../data/club'
 import { MembershipApplicationForm } from '../forms/MembershipApplicationForm'
 import { Reveal } from '../ui/Reveal'
+import { InstagramQrCard } from '../ui/InstagramQrCard'
 import { Glow, Section } from '../ui/Section'
 import { SocialLinks } from '../ui/SocialLinks'
 
@@ -40,6 +41,8 @@ export function Join() {
               <MembershipApplicationForm />
             </div>
           </div>
+
+          <InstagramQrCard />
         </div>
       </Reveal>
     </Section>
