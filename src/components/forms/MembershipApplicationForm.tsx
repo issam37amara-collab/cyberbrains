@@ -142,7 +142,7 @@ export function MembershipApplicationForm() {
         </Field>
 
         <Field
-          label="Previous Experience"
+          label="Previous Experience and social media"
           id={id('experience')}
           error={errors.experience}
           className="sm:col-span-2"
