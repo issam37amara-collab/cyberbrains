@@ -53,9 +53,9 @@ export function Navbar() {
       {/* Only this bar animates. The mobile sheet below must NOT be inside an animated
           element: a running/filling transform animation makes it the containing block
           for position:fixed children and would clip the sheet to the header height. */}
-      <div className="rise relative z-[60] mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between px-5 sm:h-24 sm:px-10" style={{ '--d': '150ms', '--y': '-0.75rem' } as React.CSSProperties}>
+      <div data-intro-bar className="rise relative z-[60] mx-auto flex h-[4.5rem] max-w-[90rem] items-center justify-between px-5 sm:h-24 sm:px-10" style={{ '--d': '150ms', '--y': '-0.75rem' } as React.CSSProperties}>
         <a href="#top" className="flex items-center gap-2.5 whitespace-nowrap text-[1.1rem] font-medium tracking-[-0.01em] text-heading sm:text-[1.25rem]" aria-label={`${club.name} — back to top`}>
-          <img src={logo} width={128} height={128} alt="" className="size-9 sm:size-11" />
+          <img data-intro-target src={logo} width={128} height={128} alt="" className="size-9 sm:size-11" />
           {club.name}
         </a>
 

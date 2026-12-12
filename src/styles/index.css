@@ -78,6 +78,16 @@
   animation-delay: var(--d, 0ms);
 }
 
+/* ---------- opening logo intro (see lib/intro) ---------- */
+/* The navbar is already in place when the logo lands, and stays there. */
+html[data-intro] [data-intro-bar] { animation: none; }
+/* Hold the page's own entrance so it still plays when the overlay lifts. */
+html[data-intro='playing'] .rise,
+html[data-intro='playing'] .word { animation-play-state: paused; }
+/* One logo at a time: the navbar's appears when the flying one is removed. */
+html[data-intro='playing'] [data-intro-target],
+html[data-intro='revealing'] [data-intro-target] { visibility: hidden; }
+
 /* ---------- scroll reveal (see ui/Reveal) ---------- */
 .reveal {
   opacity: 0;

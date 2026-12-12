@@ -2,6 +2,7 @@ import { Component, lazy, Suspense, useCallback, useEffect, useRef, useState } f
 import type { ReactNode, RefObject } from 'react'
 import poster from '../../assets/logo/cyber-brains-3d-poster.webp'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { afterIntro } from '../../lib/intro'
 
 // three.js + R3F live in their own chunk, fetched only after the page has painted.
 const CyberBrainsScene = lazy(() => import('./CyberBrainsScene'))
@@ -106,10 +107,11 @@ export function CyberBrainsLogo({ className = '' }: CyberBrainsLogoProps) {
 
   useEffect(() => {
     if (reduced || staticOnly) return
-    return whenIdle(() => {
+    // Wait for the opening intro, so loading three.js never stutters it.
+    return afterIntro(() => whenIdle(() => {
       if (isLowPower() || !webglAvailable()) setStaticOnly(true)
       else setLoad(true)
-    })
+    }))
   }, [reduced, staticOnly])
 
   // Stable callbacks: the scene must not see new function identities on every render of this component.

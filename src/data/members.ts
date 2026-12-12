@@ -60,6 +60,12 @@ export const members: readonly Member[] = [
     image: '/members/melek-bourane.webp',
     portfolioUrl: '/portfolios/melek-bourane/index.html',
   },
+  {
+    id: 'issam-amara',
+    name: 'Issam Amara',
+    image: '/members/issam-amara.webp',
+    portfolioUrl: 'https://issam-dev-livid.vercel.app/',
+  },
 ]
 
 export const membersEmptyState = {

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { usePrefersReducedMotion } from '../../hooks/usePrefersReducedMotion'
+import { introCoversPage, onIntroPhaseChange } from '../../lib/intro'
 import { AuroraFallback } from './AuroraFallback'
 
 type Mode = 'loading' | 'webgl' | 'fallback'
@@ -27,14 +28,17 @@ export function FluidBackground() {
     let canvas: HTMLCanvasElement | null = null
     let io: IntersectionObserver | null = null
     let visible = true
+    let offIntro: (() => void) | undefined
 
     const sync = () => {
       if (!sim) return
-      if (visible && !document.hidden) sim.start()
+      // Don't simulate behind the opaque intro overlay: it would only steal frames from it.
+      if (visible && !document.hidden && !introCoversPage()) sim.start()
       else sim.pause()
     }
     const dispose = () => {
       io?.disconnect()
+      offIntro?.()
       document.removeEventListener('visibilitychange', sync)
       sim?.destroy()
       sim = null
@@ -60,6 +64,7 @@ export function FluidBackground() {
         io = new IntersectionObserver(([entry]) => { visible = entry.isIntersecting; sync() }, { threshold: 0 })
         io.observe(host)
         document.addEventListener('visibilitychange', sync)
+        offIntro = onIntroPhaseChange(sync)
         sync()
 
         const c = canvas

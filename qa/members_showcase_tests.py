@@ -15,7 +15,8 @@ ARGS = ["--use-gl=angle", "--use-angle=swiftshader", "--enable-unsafe-swiftshade
 SPEED = 45  # px/s, must match SPEED in MembersShowcase.tsx
 MEMBERS = {  # id -> (name, expected portfolio path); mirrors src/data/members.ts
     'abderrahmene-mesmoudi': 'Abderrahmene Mesmoudi', 'khabradj-mimouna': 'Khabradj Mimouna', 'said-khaoula-soulaf': 'Saïd Khaoula Soulaf',
-    'abdelkader-chahmi': 'Abdelkader Chahmi', 'ishak-lessehal': 'Ishak Lessehal', 'melek-bourane': 'Melek Bourane'}
+    'abdelkader-chahmi': 'Abdelkader Chahmi', 'ishak-lessehal': 'Ishak Lessehal', 'melek-bourane': 'Melek Bourane',
+    'issam-amara': 'Issam Amara'}
 results = []
 def rec(name, ok, detail=""):
     results.append((name, ok)); print(("PASS " if ok else "FAIL ") + name + (" - " + str(detail) if detail else ""), flush=True)
